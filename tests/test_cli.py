@@ -277,7 +277,7 @@ def test_list_expenses_handles_missing_file_gracefully(
     assert "error" in captured.out.lower()
 
 
-def test_export_to_csv_creates_file_with_expenses():
+def test_export_to_csv_creates_file_with_expenses(tmp_path):
     """Verify export_to_csv creates a CSV file with the correct content."""
     # Arrange
     expenses = [
@@ -297,7 +297,7 @@ def test_export_to_csv_creates_file_with_expenses():
         },
     ]
 
-    output_path = Path("/tmp/test_export.csv")
+    output_path = tmp_path / "test_export.csv"
     # Act
     export_to_csv(expenses, output_path)
     # Assert
@@ -310,11 +310,12 @@ def test_export_to_csv_creates_file_with_expenses():
     assert "Another expense" in lines[2]
 
 
-def test_export_command_creates_csv_file(monkeypatch: pytest.MonkeyPatch):
+def test_export_command_creates_csv_file(tmp_path, monkeypatch: pytest.MonkeyPatch):
     """Verify export command creates a CSV file with the correct content."""
     # Arrange
+    output_path = tmp_path / "test_export.csv"
     monkeypatch.setattr(
-        "sys.argv", ["expense_tracker", "export", "--output", "/tmp/test_export.csv"]
+        "sys.argv", ["expense_tracker", "export", "--output", str(output_path)]
     )
     monkeypatch.setattr(
         "expense_tracker.cli.DatabaseManager.load_expenses", lambda self: []
@@ -322,13 +323,11 @@ def test_export_command_creates_csv_file(monkeypatch: pytest.MonkeyPatch):
     # Act
     main()
     # Assert
-    output_path = Path("/tmp/test_export.csv")
     assert output_path.exists()
-    content = output_path.read_text()
+    content = output_path.read_text(encoding="utf-8")
     lines = content.strip().split("\n")
     assert len(lines) == 1  # only header
     assert lines[0] == "id,date,description,category,amount"
-
 
 def test_budget_check_shows_exceeded_warning(capsys, monkeypatch: pytest.MonkeyPatch):
     """Verify budget check shows an exceeded warning when expenses exceed the budget."""
