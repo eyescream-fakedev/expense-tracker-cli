@@ -345,5 +345,5 @@ def delete_recurring_expense(recurring: list[dict], expense_id: int) -> list[dic
     raise ValueError(f"Recurring expense with ID {expense_id} not found")
 
 def count_tasks(expenses: list[dict]) -> int:
-    """Return total number of expense/task items (from main)."""
+    """Return total number of expense/task items."""
     return len(expenses)
