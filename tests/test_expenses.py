@@ -433,7 +433,7 @@ def test_check_budget_exceeded_returns_false_when_exact():
     assert result is False
 
 
-def test_export_to_csv_handles_commas_in_description():
+def test_export_to_csv_handles_commas_in_description(tmp_path):
     """Test that export_to_csv handles commas in the description field correctly."""
     # Arrange
     expenses = [
@@ -445,7 +445,7 @@ def test_export_to_csv_handles_commas_in_description():
             "amount": 20.00,
         }
     ]
-    ouput_path = Path("/tmp/test_csv_safety.csv")
+    ouput_path = tmp_path / "test_csv_safety.csv"
     # Act
     expense.export_to_csv(expenses, ouput_path)
     # Assert

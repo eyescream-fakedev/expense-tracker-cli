@@ -154,6 +154,8 @@ def test_load_expenses_handles_wrong_format(tmp_path):
 
 def test_load_expenses_raises_permission_error_when_no_read_access(tmp_path):
     """Test that loading expenses raises PermissionError when the file is not readable."""
+    if not hasattr(os, "geteuid"):
+        pytest.skip("POSIX permission checks via os.geteuid/os.chmod are not supported on Windows")
     if os.geteuid() == 0:
         pytest.skip("Permission checks are not reliable when tests run as root")
     # Arrange
@@ -162,7 +164,7 @@ def test_load_expenses_raises_permission_error_when_no_read_access(tmp_path):
     data_file_path = tmp_path / "test_expenses.json"
     db_manager = DatabaseManager(data_file_path)
 
-    with open(data_file_path, "w") as file:
+    with open(data_file_path, "w", encoding="utf-8") as file:
         file.write(
             '[{"id": 1, "description": "Lunch", "amount": 20.0, "date": "2024-08-06"}]'
         )
