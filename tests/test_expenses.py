@@ -633,3 +633,33 @@ def test_generate_due_expenses_yearly_leap_year():
     assert len(generated) == 1
     assert generated[0]["description"] == "Annual Subscription"
     assert updated_recurring[0]["next_due_date"] == "2025-02-28"
+
+import pytest
+from expense_tracker.expenses import count_tasks
+
+
+@pytest.fixture
+def sample_expenses():
+    return [
+        {"id": 1, "description": "Coffee", "amount": 30.0},
+        {"id": 2, "description": "Bus", "amount": 15.0},
+        {"id": 3, "description": "Book", "amount": 120.0},
+    ]
+
+
+@pytest.mark.parametrize(
+    "case_type,expenses_input,expected",
+    [
+        ("edge_empty", [], 0),
+        ("edge_single", [{"id": 1, "description": "Only one", "amount": 10.0}], 1),
+        ("normal_multiple", "USE_FIXTURE", 3),
+    ],
+)
+def test_count_tasks_cases(case_type, expenses_input, expected, sample_expenses):
+    data = sample_expenses if expenses_input == "USE_FIXTURE" else expenses_input
+    assert count_tasks(data) == expected
+
+
+def test_count_tasks_none_raises_type_error():
+    with pytest.raises(TypeError):
+        count_tasks(None)  # type: ignore[arg-type]
